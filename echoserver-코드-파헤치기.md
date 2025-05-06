@@ -3,6 +3,34 @@ echoserveri.c 파일은 클라이언트가 보낸 데이터를 받아 그대로 
 
 ### 전체 동작 과정  
 
+```c
+int main(int argc, char **argv)
+{
+  int listenfd, connfd;
+  socklen_t clientlen;
+  struct sockaddr_storage clientaddr;
+  char client_hostname[MAXLINE], client_port[MAXLINE];
+
+  if (argc != 2) {
+    fprintf(stderr, "usage: %s <port>\n", argv[0]);
+    exit(0);
+  }
+
+  listenfd = Open_listenfd(argv[1]);
+  while (1) {
+    clientlen = sizeof(struct sockaddr_storage);
+    connfd = Accept(listenfd, (SA *)&clientaddr, &clientlen);
+
+    Getnameinfo((SA *)&clientaddr, clientlen, client_hostname, MAXLINE, client_port, MAXLINE, 0);
+    printf("Connected to (%s, %s)\n", client_hostname, client_port);
+
+    echo(connfd);
+    Close(connfd);
+  }
+  exit(0);
+}
+```
+
 1. `Open_listenfd(argv[1])`를 호출해 서버가 사용할 소켓을 생성한다.  
   1-1. socket(), bind(), listen() 과정을 모두 수행한다.  
   1-2. 이 소켓은 클라이언트 연결 요청을 listen(수신)할 준비가 된 상태이다.  
